@@ -16,3 +16,7 @@ out/
 
 # Local dev scratch
 /tmp-morel/
+
+# Server leaves temp .sml/.out files in the data dir on exit failure
+recipes/_data/morel-*.sml
+recipes/_data/morel-*.sml.out

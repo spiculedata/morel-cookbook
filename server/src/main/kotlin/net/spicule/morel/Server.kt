@@ -44,6 +44,11 @@ object Playground {
     private val morelHome: File =
         File(System.getenv("MOREL_HOME") ?: System.getProperty("user.home") + "/Projects/morel-build/morel")
 
+    // Where Morel's `file` reader looks for datasets referenced by recipes.
+    // Defaults to the repo's recipes/_data directory.
+    private val dataDir: File =
+        File(System.getenv("DATA_DIR") ?: "recipes/_data").absoluteFile
+
     private val sandboxEnabled: Boolean = System.getenv("SANDBOX") == "1"
 
     private val concurrency = Semaphore(4)
@@ -55,7 +60,11 @@ object Playground {
             return RunResponse(error = "Server is busy — try again in a moment.")
         }
         try {
-            val tmp = File.createTempFile("morel-", ".sml")
+            // Write the script file INSIDE dataDir — Morel's `file` reader roots at
+            // the script's parent directory, not at --directory. Putting it here
+            // means file.scott.products resolves correctly for recipes that read CSVs.
+            dataDir.mkdirs()
+            val tmp = File.createTempFile("morel-", ".sml", dataDir)
             try {
                 tmp.writeText(source)
                 val outFile = File(tmp.absolutePath + ".out")
@@ -79,7 +88,7 @@ object Playground {
                     "java",
                     "@" + argFile.absolutePath,
                     "net.hydromatic.morel.Script",
-                    "--directory=" + morelHome.absolutePath,
+                    "--directory=" + dataDir.absolutePath,
                     tmp.absolutePath
                 )
                 val cmd = if (sandboxEnabled) {

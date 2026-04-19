@@ -10,6 +10,7 @@ WorkingDirectory=/opt/morel-cookbook
 Environment=PORT=8080
 Environment=PUBLIC_DIR=/opt/morel-cookbook/public
 Environment=MOREL_HOME=/opt/morel-cookbook/morel
+Environment=DATA_DIR=/opt/morel-cookbook/recipes/_data
 Environment=SANDBOX=1
 ExecStart=/opt/morel-cookbook/server/build/install/server/bin/server
 Restart=on-failure
