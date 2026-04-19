@@ -104,7 +104,11 @@ private fun String.escape(): String =
 
 private fun playgroundJs(): String = """
 (function () {
-  document.querySelectorAll('pre > code.language-morel').forEach(function (code) {
+  var blocks = Array.prototype.slice.call(
+    document.querySelectorAll('pre > code.language-morel')
+  );
+
+  blocks.forEach(function (code, idx) {
     var pre = code.parentElement;
     var btn = document.createElement('button');
     btn.textContent = 'Run';
@@ -112,16 +116,28 @@ private fun playgroundJs(): String = """
     var out = document.createElement('pre');
     out.className = 'playground-output';
     out.hidden = true;
+
     btn.addEventListener('click', async function () {
       btn.disabled = true;
       btn.textContent = 'Running…';
       out.hidden = false;
       out.textContent = '';
+
+      // Each /run spawns a fresh JVM, so concatenate every prior Morel block
+      // on the page with this one. Recipes are written top-to-bottom, so the
+      // main example's `val` bindings are in scope for the Variations blocks
+      // without the author having to repeat them.
+      var parts = [];
+      for (var i = 0; i <= idx; i++) {
+        parts.push(blocks[i].textContent.trim());
+      }
+      var source = parts.join('\n\n');
+
       try {
         var res = await fetch('/run', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ source: code.textContent })
+          body: JSON.stringify({ source: source })
         });
         var body = await res.json();
         out.textContent = body.output || body.error || '(no output)';
@@ -132,6 +148,7 @@ private fun playgroundJs(): String = """
         btn.textContent = 'Run';
       }
     });
+
     pre.parentNode.insertBefore(btn, pre.nextSibling);
     pre.parentNode.insertBefore(out, btn.nextSibling);
   });
