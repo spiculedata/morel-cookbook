@@ -44,6 +44,8 @@ object Playground {
     private val morelHome: File =
         File(System.getenv("MOREL_HOME") ?: System.getProperty("user.home") + "/Projects/morel-build/morel")
 
+    private val sandboxEnabled: Boolean = System.getenv("SANDBOX") == "1"
+
     private val concurrency = Semaphore(4)
     private const val TIMEOUT_SECONDS = 10L
     private const val OUTPUT_CAP_BYTES = 64 * 1024
@@ -60,15 +62,41 @@ object Playground {
                 val cp = buildClasspath()
                     ?: return RunResponse(error = "Server is not configured: MOREL_HOME does not point at a built Morel tree.")
 
-                val process = ProcessBuilder(
+                val javaCmd = listOf(
                     "java",
                     "--enable-preview",
+                    "-Xmx256m",
                     "-cp", cp,
                     "-Djavax.xml.parsers.DocumentBuilderFactory=com.sun.org.apache.xerces.internal.jaxp.DocumentBuilderFactoryImpl",
                     "net.hydromatic.morel.Script",
                     "--directory=" + morelHome.absolutePath,
                     tmp.absolutePath
                 )
+                val cmd = if (sandboxEnabled) {
+                    // firejail isolation: no network, no capabilities, seccomp syscall filter,
+                    // resource limits. Same user — drops user-switching complexity in favour
+                    // of syscall/network/namespace isolation. /tmp stays shared so Script can
+                    // write its .out file next to the input.
+                    listOf(
+                        "firejail",
+                        "--quiet",
+                        "--net=none",
+                        "--caps.drop=all",
+                        "--seccomp",
+                        "--nonewprivs",
+                        "--nogroups",
+                        "--noroot",
+                        "--rlimit-cpu=10",
+                        "--rlimit-as=536870912",
+                        "--rlimit-fsize=1048576",
+                        "--rlimit-nproc=64",
+                        "--"
+                    ) + javaCmd
+                } else {
+                    javaCmd
+                }
+
+                val process = ProcessBuilder(cmd)
                     .redirectErrorStream(true)
                     .start()
 

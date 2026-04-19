@@ -1,0 +1,33 @@
+[Unit]
+Description=Morel Cookbook server
+After=network.target
+
+[Service]
+Type=simple
+User=morel
+Group=morel
+WorkingDirectory=/opt/morel-cookbook
+Environment=PORT=8080
+Environment=PUBLIC_DIR=/opt/morel-cookbook/public
+Environment=MOREL_HOME=/opt/morel-cookbook/morel
+Environment=SANDBOX=1
+ExecStart=/opt/morel-cookbook/server/build/install/server/bin/server
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/morel-cookbook /tmp
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
