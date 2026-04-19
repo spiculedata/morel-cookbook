@@ -16,37 +16,17 @@ If no: recipe 06 becomes "JDBC against SQLite." If yes, at what level
 
 **Affects:** recipe 06.
 
-### 2. Does Morel read JSON into typed records?
-Or does JSON arrive as untyped strings requiring manual parsing? Is there a
-schema-inference step?
-
-**Affects:** recipe 05.
-
 ### 3. JDBC support — which drivers?
 SQLite is the minimum useful. Postgres is a plus. Does Morel ship with a
 default driver set or do you need to add one to the classpath?
 
 **Affects:** recipe 06.
 
-### 4. Date and time library
-What's in Morel's basis at 0.8? The plain SML `Date` structure? A custom
-extension? Nothing? If dates are missing or broken, recipe 15 is blocked
-— either rewrite as JVM interop or defer to stretch goals.
-
-**Affects:** recipe 15.
-
 ### 5. Regex support
 Is there a regex library in Morel's basis, or does recipe 14 need JVM
 interop? What's the syntax?
 
 **Affects:** recipe 14.
-
-### 6. Group-by syntax in relational extensions
-The README documents `from…where…yield`. What's the current syntax for
-grouping and aggregation? Is there a `group` keyword, or is it expressed via
-fold? Recipe 10 depends on the answer being reasonable.
-
-**Affects:** recipe 10 — the most important recipe in the cookbook.
 
 ## Technical questions for the playground
 
@@ -95,6 +75,32 @@ Recipe 01 introduces the dataset inline; later recipes reference it.
 ---
 
 ## Resolved
+
+### Q6 group-by — works — 2026-04-18
+
+Syntax: `from e in xs group <key> [compute {name = f over e.field, ...}]`.
+Single-key, multi-key (via record key), and aggregate-free grouping all
+work on `morel-0.8.0`. Recipe 10 is viable as originally planned.
+Transcript: `docs/transcripts/2026-04-18-day2-blockers.md`.
+
+### Q2 JSON — not available in 0.8 — 2026-04-18
+
+Morel 0.8 has no `Json` structure and the built-in file reader
+recognises `.csv` but not `.json`. Recipe 05 as originally scoped is
+blocked. Plan: move to stretch goals, or rewrite as "hand-translate a
+known JSON schema into an inline record list." Revisit after 0.9.
+Transcript: `docs/transcripts/2026-04-18-day2-blockers.md`.
+
+### Q4 Date/Time — not available in 0.8 — 2026-04-18
+
+No `Date` or `Time` structure in the 0.8 basis. Recipe 15 moves to
+stretch goals per the plan in AGENTS.md ("don't paper over rough
+edges"). Do not introduce JVM interop in the main cookbook.
+Transcript: `docs/transcripts/2026-04-18-day2-blockers.md`.
+
+Side finding: the CSV file reader types every column as `string`. No
+numeric inference from header or content. Worth noting in recipe 04
+when we write it.
 
 ### Recipe 01 is runnable on Morel 0.8.0 — 2026-04-18
 
