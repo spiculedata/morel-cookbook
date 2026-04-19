@@ -1,0 +1,18 @@
+.DS_Store
+*.log
+.env
+.env.*
+.vscode/
+.idea/
+
+# Generated site output
+public/
+
+# JVM / Gradle
+.gradle/
+build/
+out/
+*.class
+
+# Local dev scratch
+/tmp-morel/
