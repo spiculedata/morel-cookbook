@@ -53,4 +53,4 @@ cookbook page that tries to be a tutorial is a bad cookbook page.
 
 ## Licence
 
-TBD — MIT or Apache 2.0, likely MIT.
+[Apache 2.0](./LICENSE) — same as Morel itself.
