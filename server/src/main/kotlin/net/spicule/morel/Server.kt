@@ -62,12 +62,22 @@ object Playground {
                 val cp = buildClasspath()
                     ?: return RunResponse(error = "Server is not configured: MOREL_HOME does not point at a built Morel tree.")
 
+                // Write the classpath to an @argfile so we don't blow argv size limits under firejail.
+                val argFile = File.createTempFile("morel-args-", ".txt")
+                argFile.writeText(
+                    "--enable-preview\n" +
+                        "-Xmx256m\n" +
+                        "-Xss256k\n" +
+                        "-XX:MaxMetaspaceSize=128m\n" +
+                        "-XX:ReservedCodeCacheSize=48m\n" +
+                        "-XX:MaxDirectMemorySize=32m\n" +
+                        "-Djavax.xml.parsers.DocumentBuilderFactory=com.sun.org.apache.xerces.internal.jaxp.DocumentBuilderFactoryImpl\n" +
+                        "-cp\n" +
+                        shellQuote(cp) + "\n"
+                )
                 val javaCmd = listOf(
                     "java",
-                    "--enable-preview",
-                    "-Xmx256m",
-                    "-cp", cp,
-                    "-Djavax.xml.parsers.DocumentBuilderFactory=com.sun.org.apache.xerces.internal.jaxp.DocumentBuilderFactoryImpl",
+                    "@" + argFile.absolutePath,
                     "net.hydromatic.morel.Script",
                     "--directory=" + morelHome.absolutePath,
                     tmp.absolutePath
@@ -87,7 +97,6 @@ object Playground {
                         "--nogroups",
                         "--noroot",
                         "--rlimit-cpu=10",
-                        "--rlimit-as=536870912",
                         "--rlimit-fsize=1048576",
                         "--rlimit-nproc=64",
                         "--"
@@ -96,11 +105,13 @@ object Playground {
                     javaCmd
                 }
 
-                val process = ProcessBuilder(cmd)
-                    .redirectErrorStream(true)
-                    .start()
+                val process = ProcessBuilder(cmd).redirectErrorStream(true).start()
 
-                val finished = process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                val finished = try {
+                    process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                } finally {
+                    argFile.delete()
+                }
                 if (!finished) {
                     process.destroyForcibly()
                     return RunResponse(error = "Execution timed out after ${TIMEOUT_SECONDS}s.")
@@ -124,6 +135,9 @@ object Playground {
             concurrency.release()
         }
     }
+
+    private fun shellQuote(s: String): String =
+        if (s.any { it.isWhitespace() || it == '"' || it == '\'' }) "\"${s.replace("\"", "\\\"")}\"" else s
 
     private fun buildClasspath(): String? {
         val classpathFile = morelHome.resolve("target/classpath.txt")

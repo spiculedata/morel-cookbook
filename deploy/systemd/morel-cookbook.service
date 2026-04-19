@@ -17,17 +17,11 @@ RestartSec=5
 StandardOutput=journal
 StandardError=journal
 
-# Hardening
-NoNewPrivileges=true
-ProtectSystem=strict
-ReadWritePaths=/opt/morel-cookbook /tmp
+# Hardening. NoNewPrivileges is NOT set here because firejail is SUID and needs
+# to elevate to set up its sandbox. We rely on firejail's own isolation for the
+# per-request child JVMs instead of layering systemd hardening on top.
 ProtectHome=true
-PrivateTmp=true
-ProtectKernelTunables=true
-ProtectKernelModules=true
-ProtectControlGroups=true
-RestrictSUIDSGID=true
-LockPersonality=true
+PrivateTmp=false
 
 [Install]
 WantedBy=multi-user.target

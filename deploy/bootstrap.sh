@@ -26,10 +26,13 @@ apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq caddy
 
 log "Creating user"
-id -u morel >/dev/null 2>&1 || useradd -r -m -d /opt/morel-cookbook -s /bin/bash morel
+# -M so useradd doesn't clobber /opt/morel-cookbook (we may have already rsync'd).
+id -u morel >/dev/null 2>&1 || useradd -r -M -d /opt/morel-cookbook -s /bin/bash morel
+mkdir -p /opt/morel-cookbook
+chown -R morel:morel /opt/morel-cookbook
 
-log "Cloning repo into /opt/morel-cookbook"
-if [ ! -d /opt/morel-cookbook/.git ]; then
+log "Cloning repo into /opt/morel-cookbook (skipped if already populated)"
+if [ ! -d /opt/morel-cookbook/.git ] && [ -z "$(ls -A /opt/morel-cookbook 2>/dev/null)" ]; then
   sudo -u morel git clone "$REPO_URL" /opt/morel-cookbook
 fi
 
