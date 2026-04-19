@@ -1,0 +1,108 @@
+package net.spicule.morel
+
+import io.ktor.http.*
+import io.ktor.serialization.kotlinx.json.*
+import io.ktor.server.application.*
+import io.ktor.server.engine.*
+import io.ktor.server.http.content.*
+import io.ktor.server.netty.*
+import io.ktor.server.plugins.contentnegotiation.*
+import io.ktor.server.request.*
+import io.ktor.server.response.*
+import io.ktor.server.routing.*
+import kotlinx.serialization.Serializable
+import java.io.File
+import java.nio.file.Paths
+import java.util.concurrent.Semaphore
+import java.util.concurrent.TimeUnit
+
+@Serializable
+data class RunRequest(val source: String)
+
+@Serializable
+data class RunResponse(val output: String? = null, val error: String? = null)
+
+fun main() {
+    val port = System.getenv("PORT")?.toInt() ?: 8080
+    val publicDir = File(System.getenv("PUBLIC_DIR") ?: "public")
+    embeddedServer(Netty, port = port, host = "0.0.0.0") {
+        install(ContentNegotiation) { json() }
+        routing {
+            post("/run") {
+                val req = call.receive<RunRequest>()
+                val result = Playground.run(req.source)
+                call.respond(result)
+            }
+            staticFiles("/", publicDir) {
+                default("index.html")
+            }
+        }
+    }.start(wait = true)
+}
+
+object Playground {
+    private val morelHome: File =
+        File(System.getenv("MOREL_HOME") ?: System.getProperty("user.home") + "/Projects/morel-build/morel")
+
+    private val concurrency = Semaphore(4)
+    private const val TIMEOUT_SECONDS = 10L
+    private const val OUTPUT_CAP_BYTES = 64 * 1024
+
+    fun run(source: String): RunResponse {
+        if (!concurrency.tryAcquire(1, TimeUnit.SECONDS)) {
+            return RunResponse(error = "Server is busy — try again in a moment.")
+        }
+        try {
+            val tmp = File.createTempFile("morel-", ".sml")
+            try {
+                tmp.writeText(source)
+                val outFile = File(tmp.absolutePath + ".out")
+                val cp = buildClasspath()
+                    ?: return RunResponse(error = "Server is not configured: MOREL_HOME does not point at a built Morel tree.")
+
+                val process = ProcessBuilder(
+                    "java",
+                    "--enable-preview",
+                    "-cp", cp,
+                    "-Djavax.xml.parsers.DocumentBuilderFactory=com.sun.org.apache.xerces.internal.jaxp.DocumentBuilderFactoryImpl",
+                    "net.hydromatic.morel.Script",
+                    "--directory=" + morelHome.absolutePath,
+                    tmp.absolutePath
+                )
+                    .redirectErrorStream(true)
+                    .start()
+
+                val finished = process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                if (!finished) {
+                    process.destroyForcibly()
+                    return RunResponse(error = "Execution timed out after ${TIMEOUT_SECONDS}s.")
+                }
+
+                val runnerOutput = process.inputStream.readAllBytes().decodeToString()
+                val scriptOutput = if (outFile.exists()) outFile.readText() else ""
+                outFile.delete()
+
+                val combined = if (scriptOutput.isNotEmpty()) scriptOutput else runnerOutput
+                val capped = if (combined.length > OUTPUT_CAP_BYTES) {
+                    combined.substring(0, OUTPUT_CAP_BYTES) + "\n… (output truncated)"
+                } else {
+                    combined
+                }
+                return RunResponse(output = capped)
+            } finally {
+                tmp.delete()
+            }
+        } finally {
+            concurrency.release()
+        }
+    }
+
+    private fun buildClasspath(): String? {
+        val classpathFile = morelHome.resolve("target/classpath.txt")
+        val classes = morelHome.resolve("target/classes")
+        val testClasses = morelHome.resolve("target/test-classes")
+        if (!classpathFile.exists() || !classes.exists()) return null
+        val deps = classpathFile.readText().trim()
+        return listOf(classes.absolutePath, testClasses.absolutePath, deps).joinToString(":")
+    }
+}
