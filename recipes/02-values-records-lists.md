@@ -10,9 +10,8 @@ status: draft
 
 ## Problem
 
-I want a single page I can bounce back to for "how do I build a
-record?" or "how do I get a field out of one?" without re-reading the
-whole language reference.
+I want to build a tuple, a record, and a list, and I want to pull a
+field or an element back out. In one place.
 
 ## Example
 

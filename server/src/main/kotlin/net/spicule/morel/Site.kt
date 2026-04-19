@@ -123,15 +123,20 @@ private fun playgroundJs(): String = """
       out.hidden = false;
       out.textContent = '';
 
-      // Each /run spawns a fresh JVM, so concatenate every prior Morel block
-      // on the page with this one. Recipes are written top-to-bottom, so the
-      // main example's `val` bindings are in scope for the Variations blocks
-      // without the author having to repeat them.
-      var parts = [];
-      for (var i = 0; i <= idx; i++) {
-        parts.push(blocks[i].textContent.trim());
+      // Each /run spawns a fresh JVM. Send every prior Morel block as setup
+      // (so `val` bindings from the main example are in scope), separated
+      // from the clicked block by a marker comment that Morel echoes back
+      // verbatim. We then show only the output that follows the marker —
+      // the reader sees the result of the block they actually clicked.
+      var marker = '(* >>>CLICKED<<< *)';
+      var setup = [];
+      for (var i = 0; i < idx; i++) {
+        setup.push(blocks[i].textContent.trim());
       }
-      var source = parts.join('\n\n');
+      var source =
+        (setup.length ? setup.join('\n\n') + '\n\n' : '') +
+        marker + '\n\n' +
+        blocks[idx].textContent.trim() + '\n';
 
       try {
         var res = await fetch('/run', {
@@ -140,7 +145,12 @@ private fun playgroundJs(): String = """
           body: JSON.stringify({ source: source })
         });
         var body = await res.json();
-        out.textContent = body.output || body.error || '(no output)';
+        var text = body.output || body.error || '(no output)';
+        var cut = text.indexOf(marker);
+        if (cut >= 0) {
+          text = text.slice(cut + marker.length).replace(/^\s+/, '');
+        }
+        out.textContent = text;
       } catch (e) {
         out.textContent = 'Request failed: ' + e.message;
       } finally {
