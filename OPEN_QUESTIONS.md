@@ -10,23 +10,7 @@ evidence (commit, transcript, PR) confirmed it.
 
 ## Blocking questions (resolve in Phase 0)
 
-### 1. Does Morel read Parquet?
-If no: recipe 06 becomes "JDBC against SQLite." If yes, at what level
-(single file, directory, predicate pushdown)? What's the syntax?
-
-**Affects:** recipe 06.
-
-### 3. JDBC support — which drivers?
-SQLite is the minimum useful. Postgres is a plus. Does Morel ship with a
-default driver set or do you need to add one to the classpath?
-
-**Affects:** recipe 06.
-
-### 5. Regex support
-Is there a regex library in Morel's basis, or does recipe 14 need JVM
-interop? What's the syntax?
-
-**Affects:** recipe 14.
+*All resolved — see Resolved section.*
 
 ## Technical questions for the playground
 
@@ -75,6 +59,34 @@ Recipe 01 introduces the dataset inline; later recipes reference it.
 ---
 
 ## Resolved
+
+### Q1 Parquet, Q3 JDBC — not available in 0.8 — 2026-04-18
+
+No `Parquet` structure, no `Jdbc` module. The built-in file reader
+recognises `.csv` only. Recipe 06 ("Load Parquet or JDBC") is blocked
+entirely for v1 — neither backing option exists. Move to stretch goals
+or drop from the cookbook. Track as a recipe-plan update after Phase 0
+closes. Transcript: `docs/transcripts/2026-04-18-day3-io-and-dataset.md`.
+
+### Q5 Regex — not available, but not a blocker — 2026-04-18
+
+No regex library in the 0.8 basis. Recipe 14 ("Clean and normalise
+strings") stays in scope using the available `String` functions
+(`tokens`, `fields`, `map`, `translate`, `isSubstring`, etc.), which
+are sufficient for split / lowercase / replace. Don't promise regex
+in the recipe. Transcript: `docs/transcripts/2026-04-18-day3-io-and-dataset.md`.
+
+### Q11 Shared dataset — validated on 0.8 — 2026-04-18
+
+`recipes/_data/sample.md` parses cleanly as-is. Twelve orders, six
+products, with `SOME`/`NONE` status for the missing-value recipe. A
+join + group-by smoke test returns `{category="tea", orderCount=7,
+totalQty=96}` and the coffee equivalent, matching what recipes 10 and
+11 will want. Transcript: `docs/transcripts/2026-04-18-day3-io-and-dataset.md`.
+
+Incidental gotcha for recipe 10: with more than one `compute`
+expression, each needs an explicit `name = ...` — the bare `count over
+()` shorthand only works when it's the sole aggregate.
 
 ### Q6 group-by — works — 2026-04-18
 

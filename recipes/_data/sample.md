@@ -3,6 +3,11 @@
 Every recipe uses this fictional dataset where it plausibly can. It's a
 small tea-and-coffee importer with two tables, `orders` and `products`.
 
+Verified against `morel-0.8.0` on 2026-04-18 — both `val` bindings parse,
+types infer as intended, and a representative join + group-by over them
+produces sensible output. See
+`docs/transcripts/2026-04-18-day3-io-and-dataset.md`.
+
 Reusing the dataset across recipes means the reader doesn't re-orient on
 every page. Use a different dataset only when the recipe genuinely requires
 it (e.g., time-series for dates, wide-format for pivot recipes).

@@ -7,7 +7,7 @@ reference — a reader should be able to land on any single recipe from Google
 or a cross-link and get useful output.
 
 Status key: `[ ]` not started · `[~]` in progress · `[x]` written and
-published.
+published · `[-]` deferred or dropped (see note).
 
 ---
 
@@ -40,14 +40,13 @@ readers over the hump.
 Bread-and-butter. Header-driven typing, quoting, preview. The most-Googled
 recipe.
 
-### [ ] 05 — Load JSON
-Records-of-records and lists-of-records. The common API-export shape. Show
-how types flow in from a JSON file with a known schema.
+### [-] 05 — Load JSON — **deferred to stretch (Morel 0.8 has no JSON support)**
+Morel 0.8 has no `Json` structure and the file reader doesn't parse
+`.json`. Revisit after 0.9. See `OPEN_QUESTIONS.md` resolved Q2.
 
-### [ ] 06 — Load Parquet or JDBC
-Whichever is better supported in Morel 0.8 — verify before writing. If
-Parquet is shaky, default to JDBC against SQLite (trivially embeddable, no
-server). **Blocked until `OPEN_QUESTIONS.md` #1 and #3 are answered.**
+### [-] 06 — Load Parquet or JDBC — **dropped from v1 (neither available in 0.8)**
+No Parquet reader, no JDBC module in 0.8. Move to stretch or drop. See
+`OPEN_QUESTIONS.md` resolved Q1/Q3.
 
 ---
 
@@ -66,8 +65,11 @@ variant, which is unreasonably painful in SQL and neat in Morel.
 
 ### [ ] 10 — Group and aggregate
 The single most important recipe in the cookbook. Sum, count, mean, min/max
-grouped by one or more keys. **Blocked until `OPEN_QUESTIONS.md` #6 is
-answered — need to verify current group-by syntax.**
+grouped by one or more keys. Syntax verified on 0.8: `group <key>
+[compute {name = f over e.field, ...}]`. Multi-key grouping via record
+key (`group {e.a, e.b}`). Note that multi-aggregate `compute` requires
+named bindings — bare `count over ()` is shorthand for single-aggregate
+only.
 
 ### [ ] 11 — Join two tables
 Inner, left, the awkward cases. Joins a `products` table onto the `orders`
@@ -86,13 +88,13 @@ where pattern matching becomes obviously useful.
 NaN mess where useful. Do not over-score-point.
 
 ### [ ] 14 — Clean and normalise strings
-Lowercase, trim, split, replace. Regex use if available. **May be blocked by
-`OPEN_QUESTIONS.md` #5 — verify regex support.**
+Lowercase, trim, split, replace. No regex in 0.8; use `String.tokens`,
+`String.fields`, `String.map`, `String.translate`, `String.isSubstring`.
+Don't promise regex features.
 
-### [ ] 15 — Dates and times
-Parse, format, extract components, arithmetic. **Blocked by
-`OPEN_QUESTIONS.md` #4 investigation.** If Morel's date handling is weak,
-rewrite this as "JVM interop for dates" or move to stretch goals.
+### [-] 15 — Dates and times — **moved to stretch (no Date/Time library in 0.8)**
+Morel 0.8 basis has no `Date` or `Time` structure. Per AGENTS.md, don't
+paper over it with JVM interop. Revisit post-v1.
 
 ### [ ] 16 — Pivot wide to long (and back)
 Reshape operations. Rarely taught well anywhere. Show both directions.
