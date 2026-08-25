@@ -44,7 +44,7 @@ from ord in orders, p in products
 ```
 
 ```
-val it = [{id=2,total=840.0},{id=4,total=1400.0},{id=8,total=600.0}]
+val it = [{id=2,total=840},{id=4,total=1400},{id=8,total=600}]
   : {id:int, total:real} list
 ```
 

@@ -4,7 +4,7 @@ title: Handle missing values
 description: option types, defaults, counting missing rows, and filtering them out.
 readingTime: 3
 tags: [querying, option, missing-values]
-seeAlso: [12-pattern-matching, 08-select-rename-columns, 18-higher-order-functions]
+seeAlso: [12-pattern-matching, 18-higher-order-functions, 11-join-two-tables]
 status: draft
 ---
 
@@ -86,8 +86,28 @@ from ord in orders
   yield { ord.id, status = getOpt (ord.status, "unknown") };
 ```
 
+When the missing thing is a whole record, `.` won't type-check — the
+value is an option, not a record. Morel 0.9's `?.` does the reach and
+the check in one step, returning an option of the field:
+
+```morel
+val deliveries = [
+  { id = 1, addr = SOME { city = "York",   postcode = "YO1 7HH" } },
+  { id = 5, addr = NONE },
+  { id = 6, addr = SOME { city = "Leeds",  postcode = "LS1 4DY" } }
+];
+
+from d in deliveries
+  yield { d.id, city = d.addr?.city };
+```
+
+```
+val it = [{city=SOME "York",id=1},{city=NONE,id=5},{city=SOME "Leeds",id=6}]
+  : {city:string option, id:int} list
+```
+
 ## See also
 
 - [Recipe 12 — Derive columns with pattern matching](./12-pattern-matching.md) — `case ord.status of SOME … | NONE …` for branch-per-row logic.
-- [Recipe 08 — Select and rename columns](./08-select-rename-columns.md) — yield an unwrapped value and let the type change.
 - [Recipe 18 — Higher-order functions on data](./18-higher-order-functions.md) — `Option.map` for transforming the inside without unwrapping.
+- [Recipe 11 — Join two tables](./11-join-two-tables.md) — a `left join` produces exactly these option-valued columns.

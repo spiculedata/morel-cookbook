@@ -79,6 +79,31 @@ from ord in orders
   yield { ord.id, revenueSlot = ord.quantity * 10 };
 ```
 
+Listing what you want gets tedious when the record is wide and you
+only want to lose a column or two. Morel 0.9's record modifiers start
+from the whole record and subtract. `remove` drops a field, `rename`
+changes a name, `extend` adds one, `replace` overwrites a value; they
+chain left to right:
+
+```morel
+from ord in orders
+  yield { ord remove productId remove status remove region remove customer
+              rename placed = date
+              extend bulk = ord.quantity >= 20 };
+```
+
+```
+val it =
+  [{bulk=false,id=1,placed="2025-09-02",quantity=12},
+   {bulk=true,id=2,placed="2025-09-03",quantity=30},
+   {bulk=true,id=4,placed="2025-09-07",quantity=50}]
+  : {bulk:bool, id:int, placed:string, quantity:int} list
+```
+
+`quantity` survives because nothing removed it — this form keeps what
+you don't mention, the opposite default from `yield`. Reach for it
+when most columns are worth keeping.
+
 ## See also
 
 - [Recipe 07 — Filter rows](./07-filter-rows.md) — the `where` step that typically sits above this one.

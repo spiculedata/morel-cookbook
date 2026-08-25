@@ -44,8 +44,7 @@ from p in file.scott.products
 ```
 val it =
   [{name="Earl Grey",price="18.50"},{name="Darjeeling",price="24.00"},
-   {name="Assam",price="16.00"}]
-  : {name:string, price:string} list
+   {name="Assam",price="16.00"}] : {name:string, price:string} list
 ```
 
 ## What's happening
@@ -55,12 +54,11 @@ No library import, no configuration, no explicit parse step. The
 the data layout: `file.scott.products` is `recipes/_data/scott/products.csv`,
 typed from its header row.
 
-One important note for 0.8: every column comes in as `string`, even
-the obviously numeric ones. The header tells Morel the field names
-but not the types. When you need to compare numerically or sum a
-column, convert with `Int.fromString` or `Real.fromString` in a
-`yield` first. It's one extra step, and the type system will nag you
-until you do it — which is how you want a data loader to behave.
+One important note, unchanged in 0.9: every column comes in as
+`string`, even the obviously numeric ones — the header gives Morel the
+field names but not the types. To compare or sum a column, convert it
+with `Int.fromString` or `Real.fromString` in a `yield` first. The type
+system nags you until you do, which is how a data loader should behave.
 
 The directory-as-record model is a nice match for the way real CSV
 collections are organised. A folder `orders/` with monthly files
@@ -68,10 +66,9 @@ becomes `file.orders.january`, `file.orders.february` — and you can
 union them in a single `from` scan. Morel's type system infers one
 row type from the first file it sees and checks the rest match.
 
-What's missing in 0.8: JSON (not supported, see `OPEN_QUESTIONS.md`),
-Parquet (same), and JDBC (same). The `file` reader is CSV-only. For
-non-CSV data, your options are paste-inline records (as recipe 01 does)
-or convert to CSV before ingest.
+What's still missing in 0.9: JSON, Parquet and JDBC (see
+`OPEN_QUESTIONS.md`). The `file` reader is CSV-only. For anything else,
+paste inline records as recipe 01 does, or convert to CSV first.
 
 ## Variations
 

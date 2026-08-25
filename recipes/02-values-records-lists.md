@@ -57,10 +57,11 @@ Queries return lists, so `hd`, `tl`, and the `first :: rest` pattern
 are the bread and butter for anything you do outside a `from`
 expression.
 
-One rough edge in 0.8: the partial record form `val { product, ... } =
-row` that SML normally allows crashes at runtime with a class-cast
-error. Name every field you want until 0.9 lands, or skip
-destructuring and use `row.product` directly.
+One rough edge, still present in 0.9: the partial record form
+`val { product, ... } = row` that SML normally allows crashes at
+runtime with a `ClassCastException` rather than a Morel error. Name
+every field you want, or skip destructuring and use `row.product`
+directly.
 
 ## Variations
 
@@ -69,6 +70,27 @@ Tuples can be any arity. A three-tuple binds three names in one go:
 ```morel
 val (a, b, c) = (1, "two", 3.0);
 ```
+
+You don't have to destructure. Morel 0.9 lets you reach a tuple field
+positionally with dot syntax, one-based:
+
+```morel
+val t = (1, "two", 3.0);
+t.1;
+t.3;
+```
+
+```
+val it = 1 : int
+```
+
+```
+val it = 3 : real
+```
+
+That `3 : real` is not a typo — 0.9 prints whole `real` values without
+a trailing `.0`, so the type annotation is how you tell `3 : real`
+from `3 : int`.
 
 Lists hold one type and only one — Morel infers it from the elements.
 Mixing types is a compile error:

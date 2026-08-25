@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Read order
 
-Before writing code or content, read in this order: `AGENTS.md` → `ROADMAP.md` → `RECIPES.md` → `CONVENTIONS.md`. `OPEN_QUESTIONS.md` is the source of truth for what's verified vs. assumed about Morel 0.8.
+Before writing code or content, read in this order: `AGENTS.md` → `ROADMAP.md` → `RECIPES.md` → `CONVENTIONS.md`. `OPEN_QUESTIONS.md` is the source of truth for what's verified vs. assumed about Morel 0.9.
 
 ## Repo status
 
-Pre-v1. **There is no `site/` directory yet** and no build tooling — planning and scaffolding docs only, plus one recipe at `recipes/01-first-query.md`. Build/test/lint commands do not exist yet; they will once the Astro site is scaffolded in Phase 0 (see `ROADMAP.md`).
+Pre-v1. **There is no `site/` directory yet** — there is a Kotlin/Ktor preview server under `server/` (`./gradlew buildSite` renders `recipes/*.md` into `public/`), but no Astro project. 18 of the 20 recipes are written; 05 (JSON) and 06 (Parquet/JDBC) are deferred because Morel still lacks the backing libraries. The Astro site lands in Phase 0 (see `ROADMAP.md`).
 
 ## What this repo is
 
@@ -31,7 +31,7 @@ From `CONVENTIONS.md` — these are enforced, not suggestions:
 - Shared dataset (tea/coffee importer, `orders` + `products`) defined in recipe 01 and reused across recipes where plausible. Dataset reference: `recipes/_data/sample.md`.
 - Show inferred type signatures for introduced functions — types are a selling point.
 - Do not cross-link to unwritten recipes.
-- Do not paper over Morel 0.8 rough edges; note them plainly. Record new unknowns in `OPEN_QUESTIONS.md`.
+- Do not paper over Morel 0.9 rough edges; note them plainly. Record new unknowns in `OPEN_QUESTIONS.md`.
 
 ## Finishing a recipe
 
@@ -41,7 +41,7 @@ From `CONVENTIONS.md` — these are enforced, not suggestions:
 
 ## Explicitly out of scope
 
-Accounts, CMS, translations, commercial funnels, theory-heavy pages, benchmarks, multi-recipe tutorials, anything labelled "v2". Also: web apps, CLI frameworks, modules, exception handling (Morel 0.8 gaps — don't work around them). See `AGENTS.md` for the full list. When tempted to expand scope, push back in PR comment rather than silently adding.
+Accounts, CMS, translations, commercial funnels, theory-heavy pages, benchmarks, multi-recipe tutorials, anything labelled "v2". Also: web apps, CLI frameworks, modules, exception handling (Morel 0.9 gaps — `raise` exists but `handle` and user-defined exceptions do not — don't work around them). See `AGENTS.md` for the full list. When tempted to expand scope, push back in PR comment rather than silently adding.
 
 ## When stuck
 

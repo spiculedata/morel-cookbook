@@ -72,13 +72,12 @@ you feed a `string list` in, the compiler says so before you even
 run the query. That's the composition safety you don't get from
 stringly-typed SQL fragments.
 
-One wrinkle for 0.8. If you leave the types off — just `fun bulk
-threshold xs = …` — Morel emits an "unresolved flex record" error
-because it can't infer what shape of records the query expects. Row
-polymorphism isn't in 0.8's inference. The workaround is the
-annotation above: define a `type` alias for your row and put it on
-every query function's parameter. A little ceremony, a lot of
-readability.
+One wrinkle, unchanged in 0.9. Leave the types off — just `fun bulk
+threshold xs = …` — and Morel emits an "unresolved flex record" error,
+because row polymorphism isn't in its inference and it can't guess what
+shape of record the query expects. The workaround is the annotation
+above: define a `type` alias for your row and put it on every query
+function's parameter.
 
 ## Variations
 
@@ -89,10 +88,9 @@ south, then bulk, then sum:
 totalQty (bulk 20 (inRegion "south" orders));
 ```
 
-You can also wire the same pieces in with the `from`-query
-equivalence — one query with two filters — and get the same answer.
-The point isn't one form is faster; it's that you pick whichever
-reads better in the place you're writing.
+The same pieces can be wired up as one `from` query with two filters,
+for the same answer. Neither form is faster; pick whichever reads
+better where you're writing it.
 
 ## See also
 

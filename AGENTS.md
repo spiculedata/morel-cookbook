@@ -43,7 +43,7 @@ manufacture one.
 
 ### Honesty about rough edges
 
-Morel is at 0.8. Some things don't work well yet. When a recipe hits a
+Morel is at 0.9. Some things don't work well yet. When a recipe hits a
 limitation, say so in the prose and move on — don't paper over it. See
 `OPEN_QUESTIONS.md` for the current list of unknowns; update that file when
 you learn something new.
@@ -78,7 +78,7 @@ Don't do these things even if they sound nice:
 - Benchmarks against Python / SQL / anything
 - Tutorials that require more than one recipe to make sense
 - Anything you find yourself labelling "v2" or "future"
-- Web apps, CLI frameworks, modules, exception handling (Morel 0.8 gaps —
+- Web apps, CLI frameworks, modules, exception handling (Morel 0.9 gaps —
   don't try to work around them)
 
 ## If you get stuck

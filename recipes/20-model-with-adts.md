@@ -58,38 +58,35 @@ from e in events
 
 ```
 val it =
-  [{kind="refund",total=100.0},{kind="payment",total=812.0},
-   {kind="order",total=1152.0}] : {kind:string, total:real} list
+  [{kind="order",total=1152},{kind="payment",total=812},
+   {kind="refund",total=100}] : {kind:string, total:real} list
 ```
 
 ## What's happening
 
 `datatype event = Order of … | Payment of … | Refund of …` is an
-algebraic data type — a sum of product types. Each case is its own
+algebraic data type — a sum of product types. Each case is a
 constructor with its own payload, and the compiler enforces
-exhaustiveness when you pattern-match. Add a fourth event kind, and
-every `fun` that matches `event` must gain a clause for it. That's
-the guarantee SQL gives you with foreign keys and nothing else: the
-shape is the schema, and the schema is the code.
+exhaustiveness when you pattern-match. Add a fourth event kind and
+every `fun` matching `event` must gain a clause for it. The shape is
+the schema, and the schema is the code.
 
-Two helper functions — `kind` and `amount` — turn the typed events
-back into uniform fields Morel's query operators understand. That's
-the bridge: define the data as precisely as you can, then project
-to the flat shape your aggregates need. The query looks like a SQL
-query and the type definition looks like a Haskell one, and they
-live in the same file.
+Two helpers — `kind` and `amount` — turn the typed events back into
+uniform fields the query operators understand. That's the bridge:
+define the data as precisely as you can, then project to the flat
+shape your aggregates need. The query reads like SQL, the type
+definition reads like Haskell, and they share a file.
 
-Small 0.8 gotcha to remember. Partial record patterns inside a
-constructor payload — `Order { id, ... }` — hit the same bug you'll
-have seen in recipe 02. Bind every field with `=`, even if with a
-wildcard (`id = _, amount = a`). Tedious for wide records, fine for
-three.
+Small gotcha, still there in 0.9. Partial record patterns inside a
+constructor payload — `Order { id, ... }` — hit the same bug as recipe
+02. Bind every field with `=`, using a wildcard where you don't care
+(`id = _, amount = a`).
 
 ## Variations
 
-The business invariant as a query. For each distinct order ID, sum
-payments and refunds, assert one doesn't exceed the other. The `ok`
-column is your test — if any `false` shows up, you've got a bug:
+The business invariant as a query. Per order ID, sum payments and
+refunds and assert one doesn't exceed the other. The `ok` column is
+the test — any `false` is a bug:
 
 ```morel
 fun orderId (Order { id = i, amount = _ })        = i
@@ -116,15 +113,14 @@ from id in ids
 
 ```
 val it =
-  [{id=1,ok=true,paid=222.0,refunded=0.0},
-   {id=2,ok=true,paid=500.0,refunded=100.0},
-   {id=3,ok=true,paid=90.0,refunded=0.0}]
+  [{id=1,ok=true,paid=222,refunded=0},{id=2,ok=true,paid=500,refunded=100},
+   {id=3,ok=true,paid=90,refunded=0}]
   : {id:int, ok:bool, paid:real, refunded:real} list
 ```
 
-This is what testing looks like in Morel. Queries and assertions
-share an evaluator. No separate mocks, no "run the test harness."
-Write the invariant, render it as a table, read the `ok` column.
+This is what testing looks like in Morel: queries and assertions share
+an evaluator. No mocks, no separate harness. Write the invariant,
+render it as a table, read the `ok` column.
 
 ## See also
 

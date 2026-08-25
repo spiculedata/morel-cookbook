@@ -41,41 +41,43 @@ from ord in orders
 
 ```
 val it =
-  [{orderCount=1,region="east",totalQty=6},
+  [{orderCount=2,region="north",totalQty=20},
    {orderCount=2,region="south",totalQty=50},
-   {orderCount=2,region="north",totalQty=20},
-   {orderCount=3,region="west",totalQty=89}]
+   {orderCount=3,region="west",totalQty=89},
+   {orderCount=1,region="east",totalQty=6}]
   : {orderCount:int, region:string, totalQty:int} list
 ```
 
 ## What's happening
 
 `group <key> compute <aggregates>` is one step, not two. The key
-expression produces the grouping value — in this case `ord.region`,
-which becomes a field called `region` in the output record. The
-`compute` clause lists named aggregates, each written as `name = f
-over <source>`. `count over ()` is the row counter; every other
-aggregate takes a field — `sum over ord.quantity`, `min over ord.id`,
-`max over ord.quantity`.
+expression produces the grouping value — here `ord.region`, which
+becomes a field called `region` in the output. The
+`compute` clause lists aggregates, each written as `name = f over
+<source>`. `count over ()` is the row counter; the others take a
+field, as in `sum over ord.quantity`.
 
 The output is a new record type, built from the group key's field and
-each named aggregate. Drop `compute` entirely and you get the distinct
-key values as a list — that's how you spell `SELECT DISTINCT` in
-Morel. Group by a record (`group { ord.region, ord.productId }`) to
-use multiple keys at once; the result has one row per unique
-combination.
+each named aggregate. Drop `compute` and you get the distinct key
+values as a list — that's `SELECT DISTINCT`. Group by a record
+(`group { ord.region, ord.productId }`) for multiple keys.
 
-One gotcha for 0.8. There's a shorthand — `compute count over ()` on
-its own — but it only works when `count` is the sole aggregate. As
-soon as you want two, each needs its own `name = …` binding. The
-error if you forget is "unbound variable or constructor" for the word
-you tried to use without a name.
+On naming aggregates: 0.9 names them for you. Write
+`compute { count over (), sum over ord.quantity }` and you get fields
+`count` and `sum`. The name comes from the aggregate function, so two
+of the same kind collide — `{ sum over a, sum over b }` fails with
+"duplicate field 'sum' in record", and you go back to explicit
+`name = …` bindings.
 
-Another gotcha: Morel's basis has `count`, `sum`, `min`, `max`, and
-`only` as aggregates, but no `avg` or `mean`. Compute the mean
-yourself in a follow-up `yield` — see the variation below. Small
-price, and the shape is reusable when you want a weighted mean or a
-ratio.
+Naming the *key* is the trap. `group month = e` is not SQL's
+`AS month`: it binds `month` as a variable for later steps, while the
+field name is still derived from `e`. When `e` is a call like `f x`,
+no name can be derived and you get "cannot derive label for group
+expression". To name the column, use braces: `group { month = e }`.
+
+Another gotcha: the basis has `count`, `sum`, `min`, `max` and `only`,
+but no `avg`. Compute the mean in a follow-up `yield` — see below. The
+same shape gives you a weighted mean or a ratio.
 
 ## Variations
 
@@ -86,8 +88,7 @@ from ord in orders
   group ord.region;
 ```
 
-Mean quantity per region, computed in a follow-on `yield`. The group
-step produces `n` and `total`; the yield divides them. Note the `real`
+Mean quantity per region, in a follow-on `yield`. Note the `real`
 conversions — integer division would truncate.
 
 ```morel

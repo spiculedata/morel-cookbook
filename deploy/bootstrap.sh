@@ -4,9 +4,9 @@
 # builds Morel, installs systemd unit.
 set -euo pipefail
 
-REPO_URL="${REPO_URL:-https://github.com/tombarber/morel-starter.git}"
+REPO_URL="${REPO_URL:-https://github.com/spiculedata/morel-cookbook.git}"
 MOREL_URL="${MOREL_URL:-https://github.com/hydromatic/morel.git}"
-MOREL_TAG="${MOREL_TAG:-morel-0.8.0}"
+MOREL_TAG="${MOREL_TAG:-morel-0.9.0}"
 DOMAIN="${DOMAIN:-morel.concepttocloud.com}"
 
 log() { echo "==> $*"; }

@@ -13,7 +13,7 @@ Phase 2 work early — finish Phase 1 first.
 Goal: prove the hard technical assumptions before writing content.
 
 - Answer the blocking questions in `OPEN_QUESTIONS.md` by actually running
-  Morel 0.8, not by reading the README.
+  Morel 0.9, not by reading the README.
 - Run a one-day TeaVM-to-WASM spike on Morel. If it compiles and runs a
   trivial snippet, commit to Path A (see `ARCHITECTURE.md`). If it's clearly
   going to be a multi-week project, drop to Path B (hosted sandbox) and move

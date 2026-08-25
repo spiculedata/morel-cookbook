@@ -1,10 +1,10 @@
 ---
 id: 14
 title: Clean and normalise strings
-description: Lowercase, split on a delimiter, collapse whitespace, and build a slug — with the string functions Morel 0.8 ships.
+description: Lowercase, split on a delimiter, collapse whitespace, and build a slug — with the string functions Morel ships.
 readingTime: 3
 tags: [strings, data-cleaning]
-seeAlso: [13-missing-values, 17-define-a-metric, 18-higher-order-functions]
+seeAlso: [13-missing-values, 15-dates-and-times, 18-higher-order-functions]
 status: draft
 ---
 
@@ -59,7 +59,7 @@ whitespace and returns the non-empty runs between, which is exactly
 together. `String.map Char.toLower` then lowercases the whole thing.
 Three standard functions, one readable pipeline.
 
-Morel 0.8 has no regex library (see `OPEN_QUESTIONS.md`), so anything
+Morel 0.9 still has no regex library (see `OPEN_QUESTIONS.md`), so anything
 that would normally be a pattern — "does this contain digits?", "pull
 out the prefix up to the second hyphen" — is built from
 `String.isSubstring`, `String.tokens`, `String.substring`, and
@@ -95,8 +95,31 @@ fun slug s =
 slug "Earl Grey (special blend)";
 ```
 
+Morel 0.9 also lets you call these functions postfix, as methods:
+`c.size ()` is `String.size c`, and `c.substring (0, 1)` is
+`String.substring (c, 0, 1)`. Same function, better left-to-right
+reading when you chain:
+
+```morel
+from c in customers
+  yield { name = c, len = c.size (), initial = c.substring (0, 1) };
+```
+
+```
+val it =
+  [{initial="B",len=12,name="Bramble Cafe"},
+   {initial=" ",len=17,name="  Granary Foods  "},
+   {initial="I",len=16,name="IRONBRIDGE HOTEL"},
+   {initial="K",len=12,name="Kiln & Crumb"},
+   {initial="h",len=16,name="harbour roastery"}]
+  : {initial:string, len:int, name:string} list
+```
+
+Note the second row: `len=17`, initial a space — nothing trimmed it
+yet. Postfix changes the spelling, not the semantics.
+
 ## See also
 
 - [Recipe 13 — Handle missing values](./13-missing-values.md) — when the string is actually a `string option` with `NONE` for missing.
-- [Recipe 17 — Define a metric once](./17-define-a-metric.md) — wrap `norm` as a named function to reuse across queries.
+- [Recipe 15 — Dates and times](./15-dates-and-times.md) — `String.tokens` again, this time splitting an ISO date into parts.
 - [Recipe 18 — Higher-order functions on data](./18-higher-order-functions.md) — `String.tokens` and `String.map` take predicates and functions; that's higher-order thinking already.

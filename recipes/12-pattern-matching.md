@@ -64,10 +64,10 @@ when you've missed a case — exhaustiveness checking you can't get
 from a pile of `if`s. The wildcard `_` matches anything, so a catch-
 all branch at the end is the Morel spelling of SQL's `ELSE`.
 
-One 0.8 rough edge to avoid: the partial record pattern `fun f
-{ quantity, region, ... } = …` silently binds nothing and produces
-wrong answers at runtime. Until 0.9 lands, take a tuple of the fields
-you care about instead — `fun describe (region, bulk) = …` — and
+One rough edge to avoid, still present in 0.9: the partial record
+pattern `fun f { quantity, region, ... } = …` infers the useless type
+`'a -> 'b` and produces wrong answers at runtime. Take a tuple of the
+fields you care about instead — `fun describe (region, bulk) = …` — and
 build that tuple in the `yield`. The type signature ends up clearer
 too.
 

@@ -46,8 +46,8 @@ from ord in orders
 
 ```
 val it =
-  [{coffee=0,region="east",tea=6},{coffee=50,region="south",tea=0},
-   {coffee=0,region="north",tea=20},{coffee=50,region="west",tea=39}]
+  [{coffee=0,region="north",tea=20},{coffee=50,region="south",tea=0},
+   {coffee=50,region="west",tea=39},{coffee=0,region="east",tea=6}]
   : {coffee:int, region:string, tea:int} list
 ```
 
@@ -64,19 +64,20 @@ The catch is that the output columns are fixed at compile time. You
 can't pivot a set of categories you don't know until you run the
 query. That's a real constraint — most cookbook-style reshaping knows
 the list up front ("tea and coffee"), but a generic `pivot_by(col)`
-isn't something Morel 0.8 offers. When you need a dynamic shape,
+isn't something Morel 0.9 offers. When you need a dynamic shape,
 emit the long-format result and do the final reshape in whatever
 tool will consume it.
 
 Long-to-wide's inverse — melt, unpivot, wide-to-long — is easier.
-Introduce a second scan over a list of category labels, then `yield`
-one row per (entity, label) pair, looking up the column by name with
-`case`.
+Morel 0.9's `yieldAll` step is the direct way to say it: an ordinary
+`yield` returns one row per input row, while `yieldAll` returns a
+list per input row and flattens the lot. One wide row in, one row per
+column out.
 
 ## Variations
 
-Wide to long. The outer scan iterates rows; the inner scan iterates
-category labels; the `case` picks the right column:
+Wide to long with `yieldAll`. Each input row expands to one row per
+category:
 
 ```morel
 val wide = [
@@ -85,6 +86,27 @@ val wide = [
   { region = "west",  tea = 39, coffee = 50 }
 ];
 
+from row in wide
+  yieldAll [ { region = row.region, category = "tea",    quantity = row.tea },
+             { region = row.region, category = "coffee", quantity = row.coffee } ];
+```
+
+```
+val it =
+  [{category="tea",quantity=20,region="north"},
+   {category="coffee",quantity=0,region="north"},
+   {category="tea",quantity=0,region="south"},
+   {category="coffee",quantity=50,region="south"},
+   {category="tea",quantity=39,region="west"},
+   {category="coffee",quantity=50,region="west"}]
+  : {category:string, quantity:int, region:string} list
+```
+
+Before 0.9 you'd write this as a second scan over a list of labels
+with a `case` to pick the column — which works, but needs a dead
+`_ => 0` arm that `yieldAll` doesn't:
+
+```morel
 from row in wide,
      cat in ["tea", "coffee"]
   yield { row.region, category = cat,

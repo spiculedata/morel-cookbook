@@ -40,12 +40,12 @@ readers over the hump.
 Bread-and-butter. Header-driven typing, quoting, preview. The most-Googled
 recipe.
 
-### [-] 05 — Load JSON — **deferred to stretch (Morel 0.8 has no JSON support)**
-Morel 0.8 has no `Json` structure and the file reader doesn't parse
-`.json`. Revisit after 0.9. See `OPEN_QUESTIONS.md` resolved Q2.
+### [-] 05 — Load JSON — **deferred to stretch (still no JSON support in 0.9)**
+No `Json` structure and the file reader doesn't parse `.json`, re-checked
+on 0.9.0. Revisit after 1.0. See `OPEN_QUESTIONS.md` resolved Q2.
 
-### [-] 06 — Load Parquet or JDBC — **dropped from v1 (neither available in 0.8)**
-No Parquet reader, no JDBC module in 0.8. Move to stretch or drop. See
+### [-] 06 — Load Parquet or JDBC — **dropped from v1 (neither available in 0.9)**
+No Parquet reader, no JDBC module, re-checked on 0.9.0. See
 `OPEN_QUESTIONS.md` resolved Q1/Q3.
 
 ---
@@ -65,15 +65,17 @@ variant, which is unreasonably painful in SQL and neat in Morel.
 
 ### [x] 10 — Group and aggregate
 The single most important recipe in the cookbook. Sum, count, mean, min/max
-grouped by one or more keys. Syntax verified on 0.8: `group <key>
+grouped by one or more keys. Syntax verified on 0.9: `group <key>
 [compute {name = f over e.field, ...}]`. Multi-key grouping via record
-key (`group {e.a, e.b}`). Note that multi-aggregate `compute` requires
-named bindings — bare `count over ()` is shorthand for single-aggregate
-only.
+key (`group {e.a, e.b}`). On 0.9, `compute { count over (), sum over
+e.qty }` auto-names its fields; two aggregates of the same kind collide
+and still need explicit `name = …` bindings.
 
 ### [x] 11 — Join two tables
-Inner, left, the awkward cases. Joins a `products` table onto the `orders`
-table introduced in recipe 01.
+Inner and outer. 0.9 added `left`/`right`/`full join`, which make the
+other side's fields `option` — read them with the safe navigation
+operator `?.`. Joins a `products` table onto the `orders` table
+introduced in recipe 01.
 
 ---
 
@@ -88,13 +90,18 @@ where pattern matching becomes obviously useful.
 NaN mess where useful. Do not over-score-point.
 
 ### [x] 14 — Clean and normalise strings
-Lowercase, trim, split, replace. No regex in 0.8; use `String.tokens`,
+Lowercase, trim, split, replace. Still no regex in 0.9; use `String.tokens`,
 `String.fields`, `String.map`, `String.translate`, `String.isSubstring`.
 Don't promise regex features.
 
-### [-] 15 — Dates and times — **moved to stretch (no Date/Time library in 0.8)**
-Morel 0.8 basis has no `Date` or `Time` structure. Per AGENTS.md, don't
-paper over it with JVM interop. Revisit post-v1.
+### [x] 15 — Dates and times
+Morel 0.9 added the `Date` and `Time` structures, so this is back in
+scope and written. Parse ISO strings by splitting and calling
+`Date.date` — `Date.fromString` wants SML's `"Tue Sep 02 00:00:00 2025"`
+format and returns `NONE` for `"2025-09-02"`. `month` and `weekday` are
+real datatypes, so `Date.month d = Otc` is a compile error rather than
+an empty result. Set `Sys.set ("timeZone", "UTC")` first for
+reproducible output.
 
 ### [x] 16 — Pivot wide to long (and back)
 Reshape operations. Rarely taught well anywhere. Show both directions.
@@ -134,6 +141,40 @@ Not commitments. Only attempt after v1 is shipped and there's demand.
 
 - Recursive functions — factorial, tree traversal, a tiny parser.
 - Writing a small ETL script with `main`.
+- Datalog. 0.9 added a Datalog sub-language with stratified negation
+  (`Datalog.execute`), whose relations a `from` query can consume. Novel
+  and well-documented upstream, but it's a second language to teach and
+  the cookbook is a Morel cookbook. Stretch at best.
+- Queries over unbounded variables. 0.9 can invert predicates and solve
+  for the rows itself, SAT solver and all. Genuinely striking, and
+  genuinely not a "how do I do my job" recipe.
+- Peek at the query plan. 0.9 adds `Sys.plan`, `Sys.planEx phase` and
+  `Sys.parseTree`, which makes the long-standing stretch idea above
+  actually buildable.
+
+## 0.9 features deliberately left out
+
+Reviewed against the 0.9.0 release notes and skipped on purpose, so a
+future pass doesn't mistake these for oversights:
+
+- `Word`, `word` type — unsigned-integer work isn't a data-cookbook need.
+- `Variant` / `variant` — dynamically-typed values, which cuts against
+  the "types are the selling point" thesis, and `Variant.parse` reads
+  Morel syntax rather than JSON so it doesn't rescue recipe 05 either.
+- Tabular output mode improvements (nested collections, `option` and
+  enum rendering, string folding) — the cookbook quotes `classic`
+  output throughout; switching would invalidate every output block.
+- List-constructor ranges (`[0..^10, 20, 100..]`) and the `Range`
+  structure — neat, but cookbook data comes from lists and CSVs, not
+  generated ranges.
+- Attributes and doc comments, nested block comments, `type_string`,
+  qualified types for overloaded identifiers — authoring and type-system
+  detail, not recipe material.
+- Tail-call optimization, dependent joins, FBBT/SAT bound tightening,
+  stack-based evaluation — engine internals; they make things work, they
+  aren't things a reader does.
+- Shell syntax highlighting and history — noted in `docs/dev-setup.md`
+  rather than in a recipe.
 - JVM interop for things Morel doesn't cover natively.
 - Writing your own higher-order function — a generic `summarise`.
 - Peek at the query plan — unusually cool for Morel because Calcite sits
@@ -149,7 +190,7 @@ Not in scope, ever, in this cookbook:
 - Benchmarks vs. Python / SQL / anything.
 - Theory on functors, monads, category theory.
 - Tutorials that require more than one recipe to make sense.
-- Web apps, CLI frameworks, modules, exception handling (Morel 0.8
+- Web apps, CLI frameworks, modules, exception handling (Morel 0.9
   limitations — don't paper over them).
 - A "From zero to Morel developer in 30 days" curriculum. That is a different
   project. This is a cookbook.

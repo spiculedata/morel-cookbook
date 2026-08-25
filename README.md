@@ -34,7 +34,7 @@ the Astro site (once it exists) in `site/`.
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — tech stack, the Morel-in-browser
   plan, hosting.
 - [`OPEN_QUESTIONS.md`](./OPEN_QUESTIONS.md) — things to verify about Morel
-  0.8 before committing to specific recipe designs.
+  0.9 before committing to specific recipe designs.
 - [`recipes/`](./recipes/) — recipe pages as they get written.
 
 ## Status
